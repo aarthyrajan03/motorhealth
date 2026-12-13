@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MotorHealth — Motor condition monitor</title>
+<meta name="description" content="Live vibration and temperature monitoring for electric motors, with trend analysis against a learned healthy baseline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#dashboard" aria-label="MotorHealth home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#1d2430"/><path d="M5 17h5l2.5-7 4 13 3-9 2 3H27" fill="none" stroke="#5b9dff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>MotorHealth</span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#dashboard" data-view="dashboard">Dashboard</a>
+      <a href="#how-it-works" data-view="how-it-works">How it works</a>
+    </nav>
+    <div class="conn" id="conn"><i></i><span>Connecting…</span></div>
+  </div>
+</header>
+
+<!-- ============================ DASHBOARD ============================ -->
+<main id="view-dashboard" class="view">
+
+  <section class="status band" id="statusBand" data-s="NORMAL">
+    <div class="status-in">
+      <div class="status-main">
+        <div class="status-meta"><span id="devName">Motor M-01</span><span class="sep"></span><span id="lastSeen">—</span></div>
+        <h1 class="status-word" id="statusWord">—</h1>
+        <p class="status-why" id="statusWhy">Waiting for the first reading…</p>
+      </div>
+      <div class="score">
+        <svg viewBox="0 0 120 120" class="score-ring" aria-hidden="true">
+          <circle cx="60" cy="60" r="50" class="ring-bg"/>
+          <circle cx="60" cy="60" r="50" class="ring-fg" id="scoreArc" pathLength="100" stroke-dasharray="0 100"/>
+        </svg>
+        <div class="score-num"><b id="scoreNum">—</b><span>Health score</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="kpis" id="kpis" aria-label="Current readings"></section>
+
+    <section class="grid g-main">
+      <article class="card chart-card">
+        <header class="card-h">
+          <div>
+            <h2 id="vibTitle">Vibration trend</h2>
+            <p class="sub">Velocity RMS, smoothed EWMA and the learned healthy baseline. Shaded bands are the 1.5× warning and 2.5× alarm limits.</p>
+          </div>
+          <div class="seg" id="range" role="group" aria-label="Time range">
+            <button data-r="900000">15 min</button><button data-r="3600000" class="on">1 h</button><button data-r="21600000">6 h</button><button data-r="86400000">24 h</button>
+          </div>
+        </header>
+        <div class="chart-box tall"><canvas id="vibChart"></canvas></div>
+        <div class="legend">
+          <span><i class="lg raw"></i>Velocity RMS</span><span><i class="lg ewma"></i>EWMA</span><span><i class="lg base"></i>Baseline</span><span><i class="lg warn"></i>Warning 1.5×</span><span><i class="lg alarm"></i>Alarm 2.5×</span>
+        </div>
+      </article>
+
+      <article class="card gauges">
+        <header class="card-h"><div><h2>Severity now</h2><p class="sub">ISO 10816 velocity zones and casing temperature limits.</p></div></header>
+        <div class="gauge" id="gVib"></div>
+        <div class="gauge" id="gTemp"></div>
+      </article>
+    </section>
+
+    <section class="grid g-main">
+      <article class="card chart-card">
+        <header class="card-h">
+          <div><h2>Casing temperature</h2><p class="sub">Warning at 70 °C, alarm at 90 °C. Rise rate is measured over the last minute.</p></div>
+          <div class="rate" id="rate">—</div>
+        </header>
+        <div class="chart-box"><canvas id="tempChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <header class="card-h"><div><h2>Event log</h2><p class="sub">Status changes, baseline relearns and faults.</p></div></header>
+        <ol class="log" id="log"></ol>
+      </article>
+    </section>
+
+    <section class="grid g-three">
+      <article class="card">
+        <header class="card-h"><div><h2>Healthy baseline</h2><p class="sub">Learned while the motor runs normally. Press the relearn button after maintenance.</p></div></header>
+        <dl class="facts" id="baseFacts"></dl>
+      </article>
+      <article class="card">
+        <header class="card-h"><div><h2>Device health</h2><p class="sub">Is the sensor itself OK?</p></div></header>
+        <dl class="facts" id="devFacts"></dl>
+      </article>
+      <article class="card">
+        <header class="card-h"><div><h2>Reports</h2><p class="sub">Download the readings in the selected range for a maintenance record.</p></div></header>
+        <div class="export">
+          <button class="btn" id="csvBtn">Download CSV</button>
+          <p class="sub" id="csvInfo">—</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="foot" id="foot">MotorHealth · Final year project · Data refreshes every 3 seconds.</p>
+  </div>
+</main>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<main id="view-how-it-works" class="view" hidden>
+  <section class="hiw-stage">
+    <div class="hiw-title">
+      <h1>How it works</h1>
+      <p>Drag to turn the device. Pick any part to see what it is, what it measures and why it matters.</p>
+    </div>
+
+    <div id="scene" class="scene" aria-label="Interactive 3D model of the MotorHealth device">
+      <div id="hotspots" class="hotspots"></div>
+      <div class="scene-loading" id="sceneLoading">Loading 3D model…</div>
+    </div>
+
+    <aside class="parts" id="partsList" aria-label="Parts"></aside>
+
+    <aside class="info" id="partInfo" aria-live="polite"></aside>
+
+    <div class="scene-ctl">
+      <label class="slider"><span>Assembled</span><input type="range" id="explode" min="0" max="100" value="100" aria-label="Explode view"><span>Exploded</span></label>
+      <button class="chip" id="spinBtn" aria-pressed="true">Auto-rotate</button>
+      <button class="chip" id="shellBtn" aria-pressed="true">Show cover</button>
+      <button class="chip" id="resetBtn">Reset view</button>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="chain">
+      <h2>From vibration to decision</h2>
+      <p class="lead">Every 3 seconds the device runs the same five steps. It compares the motor with its own healthy self, not with a fixed number, so it catches slow wear early.</p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="card">
+      <header class="card-h"><div><h2>What each reading means</h2><p class="sub">Everything the dashboard shows comes from these values.</p></div></header>
+      <div class="scroll"><table class="tbl stack" id="readTbl"></table></div>
+    </section>
+
+    <section class="card">
+      <header class="card-h"><div><h2>Bill of materials</h2><p class="sub">Parts used in the prototype.</p></div></header>
+      <div class="scroll"><table class="tbl stack" id="bomTbl"></table></div>
+    </section>
+
+    <p class="foot">MotorHealth · Final year project</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="parts.js"></script>
+<script src="data.js"></script>
+<script src="dashboard.js"></script>
+<script src="hiw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
