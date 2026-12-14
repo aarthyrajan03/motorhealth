@@ -132,7 +132,7 @@
     state, classify,
     on(f) { listeners.push(f); },
     start() {
-      if (C.SUPABASE_URL && C.SUPABASE_ANON_KEY && window.supabase) startLive();
+      if (C.SUPABASE_URL && C.SUPABASE_ANON_KEY && !/PASTE/.test(C.SUPABASE_ANON_KEY) && window.supabase) startLive();
       else startDemo();
     }
   };

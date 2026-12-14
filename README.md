@@ -44,9 +44,9 @@ Delete the old parking A record. Wait from a few minutes up to 48 hours, then ti
 ## 3. Set up the database (Supabase, free)
 
 1. Create a project at supabase.com.
-2. **SQL Editor → New query**, paste `schema.sql`, change `CHANGE-ME-to-a-long-random-string` to your own token, and click **Run**.
-3. **Project Settings → API**: copy the *Project URL* and the *anon public* key into `config.js`.
-   Never use the `service_role` key on the website.
+2. **SQL Editor → New query**, paste `schema.sql`, and click **Run**. The last result shows the device token: copy it into the firmware.
+3. **Project Settings → API Keys**: copy the *publishable* key (`sb_publishable_…`) into `config.js`.
+   Never use a secret key (`sb_secret_…`) on the website.
 4. Push the change to GitHub. The badge at the top right changes from *Demo data* to *Live · Supabase*.
 
 Security: anyone can **read** readings (that is what the public dashboard needs), but only a request carrying your device token can **add** one, and nobody can edit or delete them.

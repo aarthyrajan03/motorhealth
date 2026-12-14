@@ -13,10 +13,10 @@
 /* secrets.h contains:
    #define WIFI_SSID      "Wokwi-GUEST"
    #define WIFI_PASS      ""
-   #define SUPABASE_URL   "https://abcdxyz.supabase.co"
-   #define SUPABASE_ANON  "your-public-anon-key"
+   #define SUPABASE_URL   "https://xhywhmwyczgsaazprdku.supabase.co"
+   #define SUPABASE_KEY   "sb_publishable_..."   // publishable key
    #define DEVICE_ID      "M-01"
-   #define DEVICE_TOKEN   "the-same-token-as-in-schema.sql"
+   #define DEVICE_TOKEN   "token shown by schema.sql (device_tokens table)"
 */
 
 void wifiConnect() {
@@ -38,8 +38,7 @@ bool uploadReading(float velRms, float velEwma, float baseline, float tempC,
   HTTPClient http;
   http.begin(client, String(SUPABASE_URL) + "/rest/v1/readings");
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("apikey", SUPABASE_ANON);
-  http.addHeader("Authorization", String("Bearer ") + SUPABASE_ANON);
+  http.addHeader("apikey", SUPABASE_KEY);
   http.addHeader("Prefer", "return=minimal");
   http.addHeader("x-device-token", DEVICE_TOKEN);
 

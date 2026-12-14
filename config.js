@@ -3,14 +3,14 @@
    -------------------------------------------------------------------------
    1. Create a free project at https://supabase.com
    2. Run schema.sql in the Supabase SQL editor
-   3. Paste your Project URL and the PUBLIC "anon" key below
-      (Project Settings → API). Never put the service_role key here:
-      this file is public on GitHub Pages.
+   3. Paste the PUBLISHABLE key (starts with sb_publishable_) below
+      (Project Settings → API Keys). Never put a secret key (sb_secret_)
+      here: this file is public on GitHub Pages.
    Leave SUPABASE_URL empty to run the dashboard on simulated demo data.
    ========================================================================= */
 window.MH_CONFIG = {
-  SUPABASE_URL: "",            // e.g. "https://abcdxyz.supabase.co"
-  SUPABASE_ANON_KEY: "",       // public anon key
+  SUPABASE_URL: "https://xhywhmwyczgsaazprdku.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_WzQyomzOw0ur5h8kvjQbAw_a-KPFchC", // sb_publishable_...
   DEVICE_ID: "M-01",           // must match DEVICE_ID in the firmware
   DEVICE_NAME: "Motor M-01",   // shown on the dashboard
 
