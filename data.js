@@ -24,7 +24,7 @@
       event: r.event || null
     };
     o.ratio = r.ratio != null ? +r.ratio : (o.baseline > 0 ? o.vel_ewma / o.baseline : 0);
-    o.status = r.status || classify(o);
+    o.status = r.status || (o.baseline > 0 ? classify(o) : "LEARNING");
     return o;
   }
   function emit(kind) { listeners.forEach(f => f(kind, state)); }
