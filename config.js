@@ -23,5 +23,5 @@ window.MH_CONFIG = {
   TEMP_ALARM_C: 90,
 
   SAMPLE_PERIOD_S: 3,          // firmware upload interval
-  OFFLINE_AFTER_S: 20          // no reading for this long = device offline
+  OFFLINE_AFTER_S: 60          // no reading for this long = device offline
 };
