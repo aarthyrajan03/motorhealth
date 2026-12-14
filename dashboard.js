@@ -3,7 +3,7 @@
   const C = window.MH_CONFIG, D = window.MH_DATA;
   const $ = id => document.getElementById(id);
   const COL = { ink: "#e8edf3", mute: "#8b96a5", grid: "rgba(255,255,255,.06)", data: "#5b9dff", raw: "rgba(91,157,255,.28)", base: "#c9d2de", ok: "#2fbf71", warn: "#f5a524", bad: "#ef4b4b" };
-  const STATUS = { NORMAL: ["Normal", COL.ok], WARNING: ["Warning", COL.warn], ALARM: ["Alarm", COL.bad], OFFLINE: ["Offline", COL.mute] };
+  const STATUS = { NORMAL: ["Normal", COL.ok], WARNING: ["Warning", COL.warn], ALARM: ["Alarm", COL.bad], OFFLINE: ["Offline", COL.mute], LEARNING: ["Learning", COL.data] };
   let range = 3600e3, vibChart, tempChart, lastDraw = 0;
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -19,6 +19,7 @@
     return Math.round(100 - 60 * Math.max(v, iso) - 40 * t);
   }
   function reason(r) {
+    if (r.status === "LEARNING") return `Learning this motor's healthy baseline. Keep it running normally. ${f(r.vel_rms)} mm/s, ${f(r.temp_c, 1)} °C.`;
     const out = [];
     if (r.ratio >= C.RATIO_ALARM) out.push(`Vibration is ${f(r.ratio, 1)}× the healthy baseline (alarm at ${C.RATIO_ALARM}×)`);
     else if (r.ratio >= C.RATIO_WARN) out.push(`Vibration is ${f(r.ratio, 1)}× the healthy baseline (warning at ${C.RATIO_WARN}×)`);
@@ -116,12 +117,11 @@
     const r = bucket(rows, 600), xy = k => r.map(o => ({ x: o.t, y: o[k] }));
     const ds = vibChart.data.datasets;
     ds[0].data = xy("vel_rms"); ds[1].data = xy("vel_ewma");
-    ds[2].data = r.map(o => ({ x: o.t, y: o.baseline }));
-    ds[3].data = r.map(o => ({ x: o.t, y: o.baseline * C.RATIO_WARN }));
-    ds[4].data = r.map(o => ({ x: o.t, y: o.baseline * C.RATIO_ALARM }));
+    const bl = k => r.map(o => ({ x: o.t, y: o.baseline > 0 ? o.baseline * k : null }));
+    ds[2].data = bl(1); ds[3].data = bl(C.RATIO_WARN); ds[4].data = bl(C.RATIO_ALARM);
     const xmin = Date.now() - range, xmax = Date.now();
     [vibChart, tempChart].forEach(c => { c.options.scales.x.min = xmin; c.options.scales.x.max = xmax; });
-    const peak = Math.max(...r.map(o => o.baseline * C.RATIO_ALARM), ...r.map(o => o.vel_rms));
+    const peak = Math.max(1, ...r.map(o => o.baseline * C.RATIO_ALARM), ...r.map(o => o.vel_rms));
     vibChart.options.scales.y.max = Math.ceil(peak * 1.12 * 2) / 2;
     vibChart.update("none");
     const tds = tempChart.data.datasets;
@@ -166,9 +166,9 @@
     $("statusWord").textContent = STATUS[st][0];
     $("statusWhy").textContent = st === "OFFLINE" ? `No reading for ${Math.round(ageS)} s. Check the device power and Wi-Fi.` : reason(last);
     $("lastSeen").textContent = `Last reading ${hms(last.t)}`;
-    const sc = health(last);
+    const sc = last.status === "LEARNING" ? "—" : health(last);
     $("scoreNum").textContent = sc;
-    const arc = $("scoreArc"); arc.setAttribute("stroke-dasharray", `${sc} 100`);
+    const arc = $("scoreArc"); arc.setAttribute("stroke-dasharray", `${sc === "—" ? 0 : sc} 100`);
     arc.style.stroke = sc >= 75 ? COL.ok : sc >= 45 ? COL.warn : COL.bad;
 
     // KPIs
